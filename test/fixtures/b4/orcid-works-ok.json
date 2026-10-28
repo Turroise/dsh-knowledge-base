@@ -1,0 +1,30 @@
+{
+  "group": [
+    {
+      "work-summary": [
+        {
+          "put-code": 11,
+          "title": {
+            "title": {
+              "value": "SG4 B4 fixture paper"
+            }
+          },
+          "external-ids": {
+            "external-id": [
+              {
+                "external-id-type": "doi",
+                "external-id-value": "10.9999/b4.0001"
+              }
+            ]
+          },
+          "publication-date": {
+            "year": {
+              "value": "2024"
+            }
+          },
+          "type": "journal-article"
+        }
+      ]
+    }
+  ]
+}

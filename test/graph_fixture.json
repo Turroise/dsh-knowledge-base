@@ -1,0 +1,342 @@
+{
+  "_comment": "离线夹具：形状照 scholar_graph/scripts/sg_sync.py 的 graph_payload()（nodes: id/type/label/needs_review/identity_status/degree/source_md；edges: id/type/from/to/class/score/override）。额外字段（journal/issn/tracking/roles/evidence）是前向兼容的可选字段，缺失即渲染「未知」。",
+  "journals": {
+    "columns": [
+      "journal_name",
+      "issn_l",
+      "family",
+      "tier",
+      "note",
+      "source",
+      "added_by",
+      "added_at",
+      "status"
+    ],
+    "rows": [
+      {
+        "line": 21,
+        "journal_name": "Nature",
+        "issn_l": "0028-0836",
+        "family": "nature",
+        "tier": "A",
+        "note": "",
+        "source": "presses/nature.json",
+        "added_by": "user",
+        "added_at": "2026-10-26",
+        "status": "active"
+      },
+      {
+        "line": 22,
+        "journal_name": "Science",
+        "issn_l": "0036-8075",
+        "family": "science",
+        "tier": "A",
+        "note": "",
+        "source": "presses/aaas.json",
+        "added_by": "user",
+        "added_at": "2026-10-26",
+        "status": "active"
+      },
+      {
+        "line": 23,
+        "journal_name": "Proceedings of the Royal Society B: Biological Sciences",
+        "issn_l": "0962-8452",
+        "family": "society",
+        "tier": "C",
+        "note": "",
+        "source": "presses/rs.json",
+        "added_by": "user",
+        "added_at": "2026-10-26",
+        "status": "active",
+        "aliases": [
+          "Proc R Soc B"
+        ]
+      },
+      {
+        "line": 24,
+        "journal_name": "Cell",
+        "issn_l": "0092-8674",
+        "family": "cell",
+        "tier": "A",
+        "note": "",
+        "source": "presses/cell.json",
+        "added_by": "user",
+        "added_at": "2026-10-26",
+        "status": "active"
+      },
+      {
+        "line": 25,
+        "journal_name": "Nature Communications",
+        "issn_l": "2041-1723",
+        "family": "nature",
+        "tier": "B",
+        "note": "boundary-oa",
+        "source": "presses/nature.json",
+        "added_by": "agent-proposed",
+        "added_at": "2026-10-26",
+        "status": "needs_review"
+      },
+      {
+        "line": 26,
+        "journal_name": "Scientific Reports",
+        "issn_l": "2045-2322",
+        "family": "nature",
+        "tier": "B",
+        "note": "boundary-oa",
+        "source": "presses/nature.json",
+        "added_by": "agent-proposed",
+        "added_at": "2026-10-26",
+        "status": "needs_review"
+      },
+      {
+        "line": 27,
+        "journal_name": "PLOS ONE",
+        "issn_l": "1932-6203",
+        "family": "other",
+        "tier": "B",
+        "note": "excluded-pool",
+        "source": "n/a",
+        "added_by": "user",
+        "added_at": "2026-10-26",
+        "status": "retired"
+      }
+    ]
+  },
+  "graph": {
+    "schema": "scholar_graph.graph/v1",
+    "kind": "derived_snapshot",
+    "derived": true,
+    "generated_at": "2026-10-26T09:58:00Z",
+    "view": {
+      "schema": "sg.graph.view/1",
+      "node_size": { "min": 2, "max": 18, "gamma": 1.6 },
+      "level_thresholds": { "I": 0.66, "II": 0.33 },
+      "grade_mode": "fixed",
+      "hop_default": 2,
+      "neighborhood_nodes": 300,
+      "neighborhood_edges": 1500
+    },
+    "counts": {
+      "nodes": 8,
+      "edges": 6,
+      "nodes_by_type": {
+        "author": 3,
+        "institution": 1,
+        "paper": 4
+      },
+      "edges_by_type": {
+        "AFFILIATED_WITH": 1,
+        "AUTHORED_BY": 4,
+        "CITES": 1
+      },
+      "needs_review_nodes": 2
+    },
+    "nodes": [
+      {
+        "id": "paper:p1",
+        "type": "paper",
+        "label": "Landmark paper in Nature",
+        "needs_review": false,
+        "identity_status": null,
+        "degree": 3,
+        "source_md": "records/papers/p1.md",
+        "title": "Landmark paper in Nature",
+        "year": 2017,
+        "journal": "Science",
+        "issn_l": "0028-0836",
+        "doi": "10.9999/fixture.8",
+        "abstract_short": "This landmark paper demonstrates a single-cell method for regulator inference. A second sentence follows here to force truncation.",
+        "keywords": ["sesame", "aphid"],
+        "kb_entries": [
+          {
+            "citekey": "p1_key",
+            "path": "10_literature/summaries/p1.md",
+            "status": "verified"
+          }
+        ],
+        "tracking": {
+          "enabled": true
+        }
+      },
+      {
+        "id": "paper:p2",
+        "type": "paper",
+        "label": "Lowercase science paper",
+        "needs_review": false,
+        "identity_status": null,
+        "degree": 1,
+        "source_md": "records/papers/p2.md",
+        "title": "Lowercase science paper",
+        "year": 2019,
+        "journal": "science",
+        "tracking": {
+          "enabled": true
+        }
+      },
+      {
+        "id": "paper:p3",
+        "type": "paper",
+        "label": "Parenthesised venue paper",
+        "needs_review": false,
+        "identity_status": null,
+        "degree": 2,
+        "source_md": "records/papers/p3.md",
+        "title": "Parenthesised venue paper",
+        "journal": "Nature (London)",
+        "tracking": null
+      },
+      {
+        "id": "paper:p4",
+        "type": "paper",
+        "label": "Needs-review venue paper",
+        "needs_review": true,
+        "identity_status": null,
+        "degree": 1,
+        "source_md": "records/papers/p4.md",
+        "title": "Needs-review venue paper",
+        "journal": "Some Conference Proceedings",
+        "issn": [
+          "2041-1723"
+        ],
+        "tracking": {
+          "enabled": false
+        }
+      },
+      {
+        "id": "author:a1",
+        "type": "author",
+        "label": "Ada Alpha",
+        "needs_review": false,
+        "identity_status": "verified",
+        "degree": 2,
+        "source_md": "records/authors/a1.md",
+        "orcid": "0000-0002-1825-0097",
+        "roles": [
+          "first_author"
+        ],
+        "keywords": ["sesame", "aphid", "plant immunity"],
+        "affiliations": [
+          {
+            "org": "Example Institute",
+            "ror": "https://ror.org/02mhbdp94",
+            "start_year": 2015,
+            "end_year": null,
+            "source": "records/authors/a1.md",
+            "observed_at": "2026-10-26T00:00:00Z",
+            "is_latest": true
+          }
+        ],
+        "affiliation_current": {
+          "org": "Example Institute",
+          "ror": "https://ror.org/02mhbdp94"
+        },
+        "role_set": {
+          "first_author": ["paper:p1"],
+          "co_first": [],
+          "corresponding": [],
+          "co_corresponding": [],
+          "evidence": [
+            { "counterpart": "paper:p1", "role": "first_author", "evidence_level": "2", "source": "auto:detected_roles" }
+          ]
+        },
+        "tracking": {
+          "enabled": true
+        }
+      },
+      {
+        "id": "author:a2",
+        "type": "author",
+        "label": "Bo Beta",
+        "needs_review": true,
+        "identity_status": "needs_review",
+        "degree": 1,
+        "source_md": "records/authors/a2.md",
+        "roles": [
+          "last_author"
+        ]
+      },
+      {
+        "id": "author:a3",
+        "type": "author",
+        "label": "Cy Gamma",
+        "needs_review": false,
+        "identity_status": null,
+        "degree": 1,
+        "source_md": "records/authors/a3.md"
+      },
+      {
+        "id": "institution:i1",
+        "type": "institution",
+        "label": "Example Institute",
+        "needs_review": false,
+        "identity_status": null,
+        "degree": 1,
+        "source_md": "records/institutions/i1.md",
+        "ror": "https://ror.org/02mhbdp94"
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "type": "AUTHORED_BY",
+        "from": "paper:p1",
+        "to": "author:a1",
+        "class": "asserted",
+        "score": 0.92,
+        "override": false,
+        "evidence": "Crossref author list (2026-10-26)",
+        "grade": "III",
+        "subscores": { "confidence": 0.4, "contribution": null },
+        "evidence_ref": ["records/papers/p1.md"],
+        "evidence_level": "2",
+        "formula_version": "sg-score/2",
+        "missing_fields": ["contribution"]
+      },
+      {
+        "id": "e2",
+        "type": "AUTHORED_BY",
+        "from": "paper:p2",
+        "to": "author:a1",
+        "class": "asserted",
+        "score": 0.8,
+        "override": false
+      },
+      {
+        "id": "e3",
+        "type": "AUTHORED_BY",
+        "from": "paper:p3",
+        "to": "author:a2",
+        "class": "asserted",
+        "score": null,
+        "override": false
+      },
+      {
+        "id": "e4",
+        "type": "AUTHORED_BY",
+        "from": "paper:p4",
+        "to": "author:a3",
+        "class": "asserted",
+        "score": 0.5,
+        "override": false
+      },
+      {
+        "id": "e5",
+        "type": "AFFILIATED_WITH",
+        "from": "author:a1",
+        "to": "institution:i1",
+        "class": "asserted",
+        "score": 0.7,
+        "override": false
+      },
+      {
+        "id": "e6",
+        "type": "CITES",
+        "from": "paper:p1",
+        "to": "paper:p3",
+        "class": "inferred",
+        "score": 0.3,
+        "override": true
+      }
+    ]
+  }
+}

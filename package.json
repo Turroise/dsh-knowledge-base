@@ -1,0 +1,43 @@
+{
+  "name": "dsh-knowledge-base-plugin",
+  "version": "0.1.0",
+  "description": "Knowledge Base: a sidebar row plus a tabbed page in the DSH Web GUI that manages the local research knowledge base (overview, review queue, literature matrix, source comparison, inbox, diagnostics) and keeps the scholar-graph view as one tab.",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dsh": {
+    "engines": {
+      "dsh": ">=0.2.1-rc.2"
+    },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh": "*",
+    "react": "*"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Turroise/dsh-knowledge-base.git"
+  },
+  "homepage": "https://github.com/Turroise/dsh-knowledge-base#readme",
+  "bugs": {
+    "url": "https://github.com/Turroise/dsh-knowledge-base/issues"
+  }
+}

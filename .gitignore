@@ -1,0 +1,26 @@
+# Dependencies and package manager output
+node_modules/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+
+# Local runtime state and credentials (never commit)
+state/
+sources.json
+config.json
+.env
+.env.*
+oauth-token.json
+*.log
+
+# Temporary files and local build/test output
+tmp/
+.tmp/
+.tmp-*/
+coverage/
+*.tgz

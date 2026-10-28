@@ -1,0 +1,11 @@
+{
+  "https://api.crossref.org/works/10.9999%2Fb4.0001": "crossref-ok.json",
+  "https://api.crossref.org/works/10.9999/b4.0001": "crossref-ok.json",
+  "https://api.crossref.org/works/10.9999%2Fb4.err": "crossref-server-error.json",
+  "https://api.crossref.org/works/10.9999/b4.err": "crossref-server-error.json",
+  "https://pub.orcid.org/v3.0/0000-0002-1825-0097/person": "orcid-person-grace.json",
+  "https://pub.orcid.org/v3.0/0000-0002-1825-0097/works": "orcid-works-empty.json",
+  "https://pub.orcid.org/v3.0/0000-0003-1111-2222/person": "orcid-person-ada.json",
+  "https://pub.orcid.org/v3.0/0000-0003-1111-2222/works": "orcid-works-ok.json",
+  "https://pub.orcid.org/v3.0/expanded-search/*": "orcid-expanded-empty.json"
+}

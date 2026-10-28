@@ -1,0 +1,37 @@
+{
+  "message": {
+    "DOI": "10.9999/b4.0001",
+    "title": [
+      "SG4 B4 fixture paper"
+    ],
+    "author": [
+      {
+        "family": "Fixture",
+        "given": "Ada"
+      },
+      {
+        "family": "Hopper",
+        "given": "Grace"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2024,
+          5,
+          1
+        ]
+      ]
+    },
+    "container-title": [
+      "Journal of Fixtures"
+    ],
+    "type": "journal-article",
+    "publisher": "Fixture Press",
+    "license": [
+      {
+        "URL": "https://creativecommons.org/licenses/by/4.0/"
+      }
+    ]
+  }
+}
