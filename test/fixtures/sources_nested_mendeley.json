@@ -1,0 +1,188 @@
+{
+  "folders": [
+    {
+      "id": "MF-ROOT",
+      "name": "Lab",
+      "parent_id": null
+    },
+    {
+      "id": "MF-C1",
+      "name": "Project A",
+      "parent_id": "MF-ROOT"
+    },
+    {
+      "id": "MF-G1",
+      "name": "Subproject A1",
+      "parent_id": "MF-C1"
+    },
+    {
+      "id": "MF-G2",
+      "name": "Subproject A2",
+      "parent_id": "MF-C1"
+    },
+    {
+      "id": "MF-ROOT2",
+      "name": "Archive",
+      "parent_id": null
+    },
+    {
+      "id": "MF-ORPHAN",
+      "name": "Detached",
+      "parent_id": "MF-MISSING"
+    }
+  ],
+  "documents": [
+    {
+      "id": "MD1",
+      "title": "Mendeley root document about nested folders",
+      "year": 2020,
+      "type": "journal",
+      "identifiers": {
+        "doi": "10.6666/mroot.1"
+      },
+      "authors": [
+        {
+          "first_name": "Grace",
+          "last_name": "Hopper"
+        }
+      ],
+      "tags": [
+        "root"
+      ],
+      "file_attached": [],
+      "folder_ids": [
+        "MF-ROOT"
+      ]
+    },
+    {
+      "id": "MD2",
+      "title": "Mendeley child document in project A",
+      "year": 2021,
+      "type": "journal",
+      "identifiers": {
+        "doi": "10.6666/mchild.1"
+      },
+      "authors": [
+        {
+          "first_name": "Ada",
+          "last_name": "Lovelace"
+        }
+      ],
+      "tags": [
+        "child"
+      ],
+      "file_attached": [],
+      "folder_ids": [
+        "MF-C1"
+      ]
+    },
+    {
+      "id": "MD3",
+      "title": "Mendeley grandchild document about chromatin accessibility",
+      "year": 2022,
+      "type": "journal",
+      "identifiers": {
+        "doi": "10.6666/mgrand.1"
+      },
+      "authors": [
+        {
+          "first_name": "Alan",
+          "last_name": "Turing"
+        }
+      ],
+      "tags": [
+        "grandchild"
+      ],
+      "file_attached": [
+        {
+          "id": "MFILE3"
+        }
+      ],
+      "folder_ids": [
+        "MF-G1"
+      ]
+    },
+    {
+      "id": "MD4",
+      "title": "Mendeley grandchild shared document across folders",
+      "year": 2022,
+      "type": "journal",
+      "identifiers": {
+        "doi": "10.6666/mgrand.2"
+      },
+      "authors": [
+        {
+          "first_name": "Emmy",
+          "last_name": "Noether"
+        }
+      ],
+      "tags": [
+        "shared"
+      ],
+      "file_attached": [],
+      "folder_ids": [
+        "MF-G1",
+        "MF-C1"
+      ]
+    },
+    {
+      "id": "MD5",
+      "title": "Mendeley sibling subproject A2 document",
+      "year": 2023,
+      "type": "journal",
+      "identifiers": {
+        "doi": "10.6666/msibling.1"
+      },
+      "authors": [
+        {
+          "first_name": "Kurt",
+          "last_name": "Godel"
+        }
+      ],
+      "tags": [
+        "sibling"
+      ],
+      "file_attached": [],
+      "folder_ids": [
+        "MF-G2"
+      ]
+    },
+    {
+      "id": "MD6",
+      "title": "Mendeley archive document outside lab root",
+      "year": 2018,
+      "type": "journal",
+      "identifiers": {
+        "doi": "10.6666/marchive.1"
+      },
+      "authors": [
+        {
+          "first_name": "Lise",
+          "last_name": "Meitner"
+        }
+      ],
+      "tags": [
+        "archive"
+      ],
+      "file_attached": [],
+      "folder_ids": [
+        "MF-ROOT2"
+      ]
+    }
+  ],
+  "files": {
+    "MFILE3": {
+      "id": "MFILE3",
+      "document_id": "MD3",
+      "filename": "grandchild mendeley.pdf",
+      "content_type": "application/pdf",
+      "size": 17
+    }
+  },
+  "fileText": "%PDF-1.4 mendeley\n",
+  "tokens": {
+    "access_token": "fixture-access-token",
+    "refresh_token": "fixture-refresh-token",
+    "expires_in": 3600
+  }
+}

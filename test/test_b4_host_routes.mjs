@@ -1,20 +1,20 @@
 #!/usr/bin/env node
 /*
- * SG4  (宿主侧) · B2/B3 宿主路由离线测试。
+ * SG4 batch B (宿主侧) · B2/B3 宿主路由离线测试。
  *
  * 覆盖 4 条新能力（lookup / display-limits / add-nodes / parse-list / local-file 共 6 条路由）：
  *   (a) 注入假 spawn —— 断言 argv 契约、参数校验、错误映射、busy 锁、超时/溢出；
  *   (b) 真 spawn + /tmp fixture 里的假 sg_lookup/sg_addnodes/sg_limits.py —— 证明接线真好使；
  *   (c) parse-list 的分类与 python sg_lookup.classify 逐样本对拍（真解释器，只读）；
  *   (d) 负控 ≥5 条：把 lib/index.js 复制到 /tmp 改坏一处 → 断言必须转红 → 真文件 sha 前后相同。
- * 真树零写入：fixture 在 /tmp，SG_KB_ROOT 指过去；真树文件集合与 sha 前后对账。
+ * fixture 全部在 /tmp，SG_KB_ROOT 指过去；插件源码 sha 前后对账。
  *
- * 用法：cd sg_client_plugin && node test/test_b4_host_routes.mjs
+ * 用法：node test/test_b4_host_routes.mjs
  */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -26,7 +26,6 @@ const FIXTURE_SCRIPTS = join(HERE, "fixtures", "scripts");
 
 const sha = (buf) => createHash("sha256").update(buf).digest("hex");
 const REAL_SHA_BEFORE = sha(readFileSync(REAL_MODULE));
-const FIXTURE_TREE_BEFORE = readdirSync(FIXTURE_SCRIPTS).filter((n) => !n.startsWith(".")).sort().join(",");
 
 /* ---------------- /tmp fixture 知识库（真树零写入） ---------------- */
 const FIX = join(tmpdir(), "sg_b4_host_fixture");
@@ -170,7 +169,7 @@ function makeSpawn(over) {
   return { spawn: fn, calls };
 }
 const reply = (data, code) => ({ code: code === undefined ? 0 : code, signal: null, overflow: false, stderrBytes: 0, stdout: JSON.stringify(data) });
-const optsWith = (spawn, timeoutMs) => ({ spawn, timeoutMs });
+const optsWith = (spawn, timeoutMs, extra) => Object.assign({ spawn, timeoutMs }, extra);
 
 /* ================= 1. 常量与白名单契约 ================= */
 await check("常量：脚本路径落在注入根内 / 超时 / 上限 / POST-only 名单", () => {
@@ -180,7 +179,7 @@ await check("常量：脚本路径落在注入根内 / 超时 / 上限 / POST-on
   assert.equal(X.B4_TIMEOUT_MS.lookup, 30000);
   assert.equal(X.B4_TIMEOUT_MS.add_nodes, 120000);
   assert.equal(X.B4_TIMEOUT_MS.limits, 20000);
-  assert.deepEqual(X.POST_ONLY_ROUTES.slice(), ["add-nodes", "parse-list"]);
+  assert.deepEqual(X.POST_ONLY_ROUTES.slice(), ["add-nodes", "parse-list", "kb-upload"]);
   assert.deepEqual(X.ADD_NODE_KINDS.slice(), ["author", "paper"]);
   assert.deepEqual(X.LOCAL_FILE_EXTS.slice(), [".txt", ".csv", ".tsv", ".md", ".json"]);
   assert.equal(X.ADD_NODES_MAX_ITEMS, 20);
@@ -223,12 +222,19 @@ await check("lookup 参数：空 input / 超长 / 控制字符 / 非法 kind / m
   assert.equal(s.calls.length, 0, "校验失败不许 spawn");
 });
 
-await check("lookup 失败：unsupported_source(200) / 429 预算 / 502 源失败 原样透传", async () => {
+await check("lookup 失败：unsupported_source 转成 data（200/ok）+ 429 预算 / 502 源失败仍是 HTTP 错误", async () => {
   const unsupported = makeSpawn(reply({ ok: false, error: { code: "unsupported_source", message: "no API", status: 200 } }));
-  const a = await X.buildLookup(new URLSearchParams({ input: "https://scholar.google.com/x" }), optsWith(unsupported.spawn));
+  // R2: the URL is resolved first and the fake fetch refuses it offline; either
+  // way the answer must be DATA the form can print, not a body without `data`.
+  const offlineFetch = async () => { throw new Error("offline fixture"); };
+  const a = await X.buildLookup(new URLSearchParams({ input: "https://scholar.google.com/x" }),
+    optsWith(unsupported.spawn, undefined, { fetch: offlineFetch }));
   assert.equal(a.status, 200);
-  assert.equal(a.body.ok, false);
-  assert.equal(a.body.error.code, "unsupported_source");
+  assert.equal(a.body.ok, true, "来源不支持是数据，不是宿主故障");
+  assert.equal(a.body.data.supported, false);
+  assert.equal(typeof a.body.reason, "string");
+  assert.equal(a.body.data.error.code, "unsupported_source");
+  assert.equal(a.body.data.reason, a.body.reason);
   const budget = makeSpawn(reply({ ok: false, error: { code: "network_budget", message: "out", status: 429 } }, 3));
   const b = await X.buildLookup(new URLSearchParams({ input: "10.1/x" }), optsWith(budget.spawn));
   assert.equal(b.status, 429);
@@ -416,7 +422,7 @@ await check("parse-list 只读：不 spawn、不写 fixture 树", async () => {
 });
 
 /* ================= 7. 分类一致性（JS 镜像 vs python 真实现） ================= */
-await check("classify 与 sg_lookup.classify 逐样本一致（12 个样本，真解释器只读）", async () => {
+await check("classify 与 sg_lookup.classify 逐样本一致（12 个样本，fixture 脚本）", async () => {
   const samples = [
     "Ada Example", "10.9999/fixture.1", "doi:10.9999/fixture.1", "https://doi.org/10.9999/fixture.1",
     "0000-0003-1111-2222", "https://orcid.org/0000-0003-1111-2222", "https://scholar.google.com/citations?user=x",
@@ -566,7 +572,12 @@ await check("handler：未知读端点 404 且文案列出 POST-only 路由；�
 const NEG_DIR = join(tmpdir(), "sg_b4_neg");
 rmSync(NEG_DIR, { recursive: true, force: true });
 mkdirSync(NEG_DIR, { recursive: true });
-for (const dep of ["kb-api.mjs", "kb-env.mjs"]) copyFileSync(join(PLUGIN_DIR, "lib", dep), join(NEG_DIR, dep));
+// index.js imports ./kb-api.mjs and ./kb-match.mjs; without these links every
+// negative control dies with MODULE_NOT_FOUND instead of proving the assertion turns red.
+symlinkSync(join(PLUGIN_DIR, "lib", "kb-api.mjs"), join(NEG_DIR, "kb-api.mjs"));
+symlinkSync(join(PLUGIN_DIR, "lib", "kb-match.mjs"), join(NEG_DIR, "kb-match.mjs"));
+symlinkSync(join(PLUGIN_DIR, "lib", "standalone-server.mjs"), join(NEG_DIR, "standalone-server.mjs"));
+symlinkSync(join(PLUGIN_DIR, "lib", "kb-env.mjs"), join(NEG_DIR, "kb-env.mjs"));
 const SOURCE = readFileSync(REAL_MODULE, "utf8");
 
 function mutatedCopy(name, from, to) {
@@ -671,19 +682,20 @@ await check("负控⑦ 白名单根为空：给一个空 SG_LOCAL_ROOTS 时默�
   try {
     const roots = X.localFileRoots();
     assert.ok(roots.length >= 1);
-    assert.equal(roots[0], FIX);
+    assert.equal(roots[0], FIX, "默认本地根跟随 KB_ROOT");
   } finally {
     process.env.SG_LOCAL_ROOTS = saved;
   }
 });
 
 /* ================= 12. 收尾对账 ================= */
-await check("fixture 零写入：lib/index.js sha 不变；fixture scripts 目录文件集合不变（无 __pycache__ 新增）", () => {
+await check("真树零写入：lib/index.js sha 不变；fixture scripts 目录文件集合不变", () => {
   const after = sha(readFileSync(REAL_MODULE));
   assert.equal(after, REAL_SHA_BEFORE);
-  const treeAfter = readdirSync(FIXTURE_SCRIPTS).filter((n) => !n.startsWith(".")).sort().join(",");
-  assert.equal(treeAfter, FIXTURE_TREE_BEFORE);
-  console.log("     lib/index.js sha256 = " + after);
+  const treeAfter = readdirSync(SCRIPTS).filter((n) => !n.startsWith(".")).sort().join(",");
+  const treeBefore = ["sg_addnodes.py", "sg_limits.py", "sg_lookup.py"].sort().join(",");
+  assert.equal(treeAfter, treeBefore);
+  console.log("     real lib/index.js sha256 = " + after);
   console.log("     fixture kb root = " + FIX);
 });
 

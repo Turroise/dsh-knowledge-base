@@ -1,0 +1,246 @@
+{
+  "session": [
+    {
+      "sessionId": "s-1",
+      "path": "/tmp/kb-fixture/x/y z.md",
+      "expected": "dsh-resource://file/session/s-1//tmp/kb-fixture/x/y%20z.md"
+    },
+    {
+      "sessionId": "sess/one?#中",
+      "path": "/tmp/kb-fixture/a#b?c/中文 论文.pdf",
+      "expected": "dsh-resource://file/session/sess%2Fone%3F%23%E4%B8%AD//tmp/kb-fixture/a%23b%3Fc/%E4%B8%AD%E6%96%87%20%E8%AE%BA%E6%96%87.pdf"
+    },
+    {
+      "sessionId": "s-1",
+      "path": "C:\\Users\\Me\\My File #1?.pdf",
+      "expected": "dsh-resource://file/session/s-1/C:/Users/Me/My%20File%20%231%3F.pdf"
+    },
+    {
+      "sessionId": "s-1",
+      "path": "\\\\server\\share\\dir name\\x.pdf",
+      "expected": "dsh-resource://file/session/s-1///server/share/dir%20name/x.pdf"
+    },
+    {
+      "sessionId": "s-1",
+      "path": "./relative/a:b.md",
+      "expected": "dsh-resource://file/session/s-1/relative/a:b.md"
+    },
+    {
+      "sessionId": "s-1",
+      "path": "relative/%20 literal?.txt",
+      "expected": "dsh-resource://file/session/s-1/relative/%2520%20literal%3F.txt"
+    },
+    {
+      "sessionId": "s-1",
+      "path": "/tmp/kb-fixture/emoji/📄 file (1).pdf",
+      "expected": "dsh-resource://file/session/s-1//tmp/kb-fixture/emoji/%F0%9F%93%84%20file%20(1).pdf"
+    },
+    {
+      "sessionId": "a:b",
+      "path": "/tmp/kb-fixture/colon/session.pdf",
+      "expected": "dsh-resource://file/session/a:b//tmp/kb-fixture/colon/session.pdf"
+    }
+  ],
+  "absolute": [
+    {
+      "path": "/tmp/kb-fixture/x/y z.md",
+      "expected": "dsh-resource://file/absolute/tmp/kb-fixture/x/y%20z.md"
+    },
+    {
+      "path": "C:\\Users\\Me\\My File.pdf",
+      "expected": "dsh-resource://file/absolute/C:/Users/Me/My%20File.pdf"
+    },
+    {
+      "path": "\\\\server\\share\\x y.pdf",
+      "expected": "dsh-resource://file/absolute//server/share/x%20y.pdf"
+    },
+    {
+      "path": "/a/%20b?c#d.md",
+      "expected": "dsh-resource://file/absolute/a/%2520b%3Fc%23d.md"
+    },
+    {
+      "path": "/中文/论文 (final).pdf",
+      "expected": "dsh-resource://file/absolute/%E4%B8%AD%E6%96%87/%E8%AE%BA%E6%96%87%20(final).pdf"
+    }
+  ],
+  "fileAddress": [
+    {
+      "sessionId": "s-1",
+      "cwd": "/tmp/kb-fixture/proj",
+      "path": "/tmp/kb-fixture/proj/a b.md",
+      "expected": "dsh-resource://file/session/s-1//tmp/kb-fixture/proj/a%20b.md"
+    },
+    {
+      "sessionId": "s-1",
+      "cwd": "/tmp/kb-fixture/proj",
+      "path": "sub/dir x.md",
+      "expected": "dsh-resource://file/session/s-1//tmp/kb-fixture/proj/sub/dir%20x.md"
+    },
+    {
+      "sessionId": "s-1",
+      "cwd": null,
+      "path": "sub/a.md",
+      "expected": "dsh-resource://file/session/s-1/sub/a.md"
+    },
+    {
+      "sessionId": "s-1",
+      "cwd": "",
+      "path": "sub/a.md",
+      "expected": "dsh-resource://file/session/s-1/sub/a.md"
+    },
+    {
+      "sessionId": "s-1",
+      "cwd": "",
+      "path": "/abs/x.md",
+      "expected": "dsh-resource://file/session/s-1//abs/x.md"
+    },
+    {
+      "sessionId": "s-1",
+      "cwd": "C:\\work\\proj",
+      "path": "C:\\work\\proj\\Paper #1.pdf",
+      "expected": "dsh-resource://file/session/s-1/C:/work/proj/Paper%20%231.pdf"
+    },
+    {
+      "sessionId": "s-1",
+      "cwd": "C:\\work\\proj",
+      "path": "sub\\paper?.pdf",
+      "expected": "dsh-resource://file/session/s-1/C:/work/proj/sub/paper%3F.pdf"
+    },
+    {
+      "sessionId": "s-1",
+      "cwd": "/tmp/kb-fixture/proj",
+      "path": "./a/./b.md",
+      "expected": "dsh-resource://file/session/s-1//tmp/kb-fixture/proj/a/./b.md"
+    },
+    {
+      "sessionId": "s-1",
+      "cwd": "/tmp/kb-fixture/proj/",
+      "path": "sub/a.md",
+      "expected": "dsh-resource://file/session/s-1//tmp/kb-fixture/proj/sub/a.md"
+    }
+  ],
+  "parse": [
+    {
+      "address": "dsh-resource://file/session/s-1//tmp/kb-fixture/x/y%20z.md",
+      "expected": {
+        "scope": "session",
+        "sessionId": "s-1",
+        "path": "/tmp/kb-fixture/x/y z.md"
+      }
+    },
+    {
+      "address": "dsh-resource://file/session/sess%2Fone%3F%23%E4%B8%AD//tmp/kb-fixture/a%23b%3Fc/%E4%B8%AD%E6%96%87%20%E8%AE%BA%E6%96%87.pdf",
+      "expected": {
+        "scope": "session",
+        "sessionId": "sess/one?#中",
+        "path": "/tmp/kb-fixture/a#b?c/中文 论文.pdf"
+      }
+    },
+    {
+      "address": "dsh-resource://file/session/s-1/C:/Users/Me/My%20File.pdf",
+      "expected": {
+        "scope": "session",
+        "sessionId": "s-1",
+        "path": "C:/Users/Me/My File.pdf"
+      }
+    },
+    {
+      "address": "dsh-resource://file/absolute/tmp/kb-fixture/x/y%20z.md",
+      "expected": {
+        "scope": "absolute",
+        "path": "/tmp/kb-fixture/x/y z.md"
+      }
+    },
+    {
+      "address": "dsh-resource://file/absolute/C:/Users/Me/My%20File.pdf",
+      "expected": {
+        "scope": "absolute",
+        "path": "C:/Users/Me/My File.pdf"
+      }
+    },
+    {
+      "address": "dsh-resource://file/absolute//server/share/x%20y.pdf",
+      "expected": {
+        "scope": "absolute",
+        "path": "//server/share/x y.pdf"
+      }
+    },
+    {
+      "address": "dsh-resource://file/session/s-1//tmp/kb-fixture/proj/sub/dir%20x.md?rev=2#frag",
+      "expected": {
+        "scope": "session",
+        "sessionId": "s-1",
+        "path": "/tmp/kb-fixture/proj/sub/dir x.md"
+      }
+    },
+    {
+      "address": "dsh-resource://file/session/s%2F1/%E4%B8%AD%E6%96%87%20file.pdf",
+      "expected": {
+        "scope": "session",
+        "sessionId": "s/1",
+        "path": "中文 file.pdf"
+      }
+    },
+    {
+      "address": "dsh-resource://file/absolute//tmp/kb-fixture/x.md",
+      "expected": {
+        "scope": "absolute",
+        "path": "//tmp/kb-fixture/x.md"
+      }
+    },
+    {
+      "address": ""
+    },
+    {
+      "address": "dsh-resource://other/a"
+    },
+    {
+      "address": "dsh-resource://file/session/s-1"
+    },
+    {
+      "address": "dsh-resource://file/session//a"
+    },
+    {
+      "address": "dsh-resource://file/session/s-1/",
+      "expected": {
+        "scope": "session",
+        "sessionId": "s-1",
+        "path": ""
+      }
+    },
+    {
+      "address": "dsh-resource://file/absolute/"
+    },
+    {
+      "address": "dsh-resource://file/absolute//"
+    },
+    {
+      "address": "dsh-resource://file/unknown/x"
+    },
+    {
+      "address": "dsh-resource://file/session/s-1/%ZZ"
+    },
+    {
+      "address": "dsh-resource://file/absolute/C:%ZZ"
+    },
+    {
+      "address": "not-an-address"
+    }
+  ],
+  "resolve": [
+    {
+      "cwd": "/w",
+      "path": "a/b",
+      "expected": "/w/a/b"
+    },
+    {
+      "cwd": "C:\\w",
+      "path": "sub\\a",
+      "expected": "C:\\w\\sub\\a"
+    }
+  ],
+  "scopeEntries": [
+    "dsh-resource://file/session/s-1//tmp/kb-fixture/x.md",
+    "dsh-resource://file/absolute/C:/Users/a.pdf"
+  ]
+}

@@ -1,19 +1,18 @@
 #!/usr/bin/env node
 /*
- *  · #SN2 回写（sg_kb_sync.py --paper <id> --apply）负控：把 lib/index.js 复制到 /tmp
+ * · #SN2 回写（sg_kb_sync.py --paper <id> --apply）负控：把 lib/index.js 复制到 /tmp
  * 改坏一处，断言必须转红；每条都先证明原样是绿的。真文件 sha 前后相同。
  * 用法：node test/negctl_sn_sync.mjs
  */
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { chmodSync, copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const PLUGIN_DIR = dirname(HERE);
-const REAL_MODULE = join(PLUGIN_DIR, "lib", "index.js");
+const REAL_MODULE = join(HERE, "..", "lib", "index.js");
 const sha = (buf) => createHash("sha256").update(buf).digest("hex");
 const SOURCE = readFileSync(REAL_MODULE, "utf8");
 const SHA_BEFORE = sha(SOURCE);
@@ -28,7 +27,9 @@ process.env.SG_KB_ROOT = FIX;
 const NEG = join(tmpdir(), "sg_sn_neg");
 rmSync(NEG, { recursive: true, force: true });
 mkdirSync(NEG, { recursive: true });
-for (const dep of ["kb-api.mjs", "kb-env.mjs"]) copyFileSync(join(PLUGIN_DIR, "lib", dep), join(NEG, dep));
+for (const file of ["kb-api.mjs", "kb-match.mjs", "standalone-server.mjs", "kb-env.mjs"]) {
+  symlinkSync(join(HERE, "..", "lib", file), join(NEG, file));
+}
 
 let pass = 0;
 const failures = [];

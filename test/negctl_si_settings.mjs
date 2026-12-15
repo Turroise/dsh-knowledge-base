@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- *  负控：逐条「把实现改坏 → 断言必须转红 → 立刻还原」，并自证改动前后 sha256 完全一致。
+ * 负控：逐条「把实现改坏 → 断言必须转红 → 立刻还原」，并自证改动前后 sha256 完全一致。
  *
  * 为什么需要：新增的 14 条断言若只是「恒真」，等于没测。这里对每个新功能点各做一次破坏性变异，
  * 断言对应那条自检必须 FAIL；脚本结束时还原并比对 sha256（+ node --check），失败则 exit 1。
@@ -56,8 +56,8 @@ const MUTATIONS = [
 	{
 		name: "M5 边透明度只留呈现属性（样式表会压过它）",
 		file: CLIENT,
-		needle: "style: {\n\t\t\t\t\t\t\t\t\tstroke: edgeScoreColor(edge.score),\n\t\t\t\t\t\t\t\t\tstrokeOpacity: edgeAlphaShown\n\t\t\t\t\t\t\t\t}",
-		replacement: "style: { stroke: edgeScoreColor(edge.score) }",
+		needle: "stroke: relationStyle === null ? edgeScoreColor(edge.score) : relationStyle.color,\n\t\t\t\t\t\t\t\t\tstrokeOpacity: edgeAlphaShown",
+		replacement: "stroke: relationStyle === null ? edgeScoreColor(edge.score) : relationStyle.color",
 		expect: "#9-d 边粗细与边透明度进渲染"
 	},
 	{

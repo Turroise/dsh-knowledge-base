@@ -1,0 +1,246 @@
+{
+  "userId": "42",
+  "collections": [
+    {
+      "key": "ZROOT",
+      "data": {
+        "name": "Thesis",
+        "parentCollection": false
+      },
+      "meta": {
+        "numItems": 0
+      }
+    },
+    {
+      "key": "ZCH1",
+      "data": {
+        "name": "Chapter 1",
+        "parentCollection": "ZROOT"
+      },
+      "meta": {
+        "numItems": 0
+      }
+    },
+    {
+      "key": "ZGRAND1",
+      "data": {
+        "name": "Experiments",
+        "parentCollection": "ZCH1"
+      },
+      "meta": {
+        "numItems": 2
+      }
+    },
+    {
+      "key": "ZGRAND2",
+      "data": {
+        "name": "Figures",
+        "parentCollection": "ZCH1"
+      },
+      "meta": {
+        "numItems": 1
+      }
+    },
+    {
+      "key": "ZROOT2",
+      "data": {
+        "name": "Archive",
+        "parentCollection": false
+      },
+      "meta": {
+        "numItems": 0
+      }
+    },
+    {
+      "key": "ZORPHAN",
+      "data": {
+        "name": "Detached",
+        "parentCollection": "ZGHOST"
+      },
+      "meta": {
+        "numItems": 0
+      }
+    }
+  ],
+  "items": [
+    {
+      "key": "ZIT1",
+      "version": 1,
+      "data": {
+        "itemType": "journalArticle",
+        "title": "Root level paper about nested collections",
+        "date": "2021-03-01",
+        "DOI": "10.5555/fixture.1",
+        "publicationTitle": "Nested Journal",
+        "creators": [
+          {
+            "firstName": "Ada",
+            "lastName": "Lovelace",
+            "creatorType": "author"
+          }
+        ],
+        "tags": [
+          {
+            "tag": "root"
+          }
+        ],
+        "collections": [
+          "ZROOT"
+        ]
+      }
+    },
+    {
+      "key": "ZIT2",
+      "version": 1,
+      "data": {
+        "itemType": "journalArticle",
+        "title": "Chapter one paper about nested folders",
+        "date": "2021-04-01",
+        "DOI": "10.5555/child.1",
+        "publicationTitle": "Nested Journal",
+        "creators": [
+          {
+            "firstName": "Grace",
+            "lastName": "Hopper",
+            "creatorType": "author"
+          }
+        ],
+        "tags": [
+          {
+            "tag": "child"
+          }
+        ],
+        "collections": [
+          "ZCH1"
+        ]
+      }
+    },
+    {
+      "key": "ZIT3",
+      "version": 1,
+      "data": {
+        "itemType": "journalArticle",
+        "title": "Grandchild experiment paper about chromatin accessibility",
+        "date": "2021-05-01",
+        "DOI": "10.5555/grand.1",
+        "publicationTitle": "Nested Journal",
+        "creators": [
+          {
+            "firstName": "Alan",
+            "lastName": "Turing",
+            "creatorType": "author"
+          }
+        ],
+        "tags": [
+          {
+            "tag": "grandchild"
+          }
+        ],
+        "collections": [
+          "ZGRAND1"
+        ]
+      }
+    },
+    {
+      "key": "ZIT4",
+      "version": 1,
+      "data": {
+        "itemType": "journalArticle",
+        "title": "Grandchild shared paper across parent and child",
+        "date": "2021-06-01",
+        "DOI": "10.5555/grand.2",
+        "publicationTitle": "Nested Journal",
+        "creators": [
+          {
+            "firstName": "Emmy",
+            "lastName": "Noether",
+            "creatorType": "author"
+          }
+        ],
+        "tags": [
+          {
+            "tag": "shared"
+          }
+        ],
+        "collections": [
+          "ZGRAND1",
+          "ZCH1"
+        ]
+      }
+    },
+    {
+      "key": "ZIT5",
+      "version": 1,
+      "data": {
+        "itemType": "journalArticle",
+        "title": "Sibling figure paper in second grandchild folder",
+        "date": "2021-07-01",
+        "DOI": "10.5555/sibling.1",
+        "publicationTitle": "Nested Journal",
+        "creators": [
+          {
+            "firstName": "Kurt",
+            "lastName": "Godel",
+            "creatorType": "author"
+          }
+        ],
+        "tags": [
+          {
+            "tag": "sibling"
+          }
+        ],
+        "collections": [
+          "ZGRAND2"
+        ]
+      }
+    },
+    {
+      "key": "ZIT6",
+      "version": 1,
+      "data": {
+        "itemType": "journalArticle",
+        "title": "Archive paper outside thesis root",
+        "date": "2019-01-01",
+        "DOI": "10.5555/archive.1",
+        "publicationTitle": "Archive Journal",
+        "creators": [
+          {
+            "firstName": "Lise",
+            "lastName": "Meitner",
+            "creatorType": "author"
+          }
+        ],
+        "tags": [
+          {
+            "tag": "archive"
+          }
+        ],
+        "collections": [
+          "ZROOT2"
+        ]
+      }
+    }
+  ],
+  "children": {
+    "ZIT3": [
+      {
+        "key": "ZATT3",
+        "data": {
+          "itemType": "attachment",
+          "title": "Full Text PDF",
+          "filename": "grandchild experiment.pdf",
+          "contentType": "application/pdf",
+          "linkMode": "imported_file",
+          "size": 17
+        }
+      }
+    ],
+    "ZIT4": []
+  },
+  "files": {
+    "ZATT3": {
+      "contentType": "application/pdf",
+      "text": "%PDF-1.4 nested\n"
+    }
+  }
+}

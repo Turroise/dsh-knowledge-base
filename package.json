@@ -1,21 +1,35 @@
 {
   "name": "dsh-knowledge-base-plugin",
-  "version": "0.1.0",
-  "description": "Knowledge Base: a sidebar row plus a tabbed page in the DSH Web GUI that manages the local research knowledge base (overview, review queue, literature matrix, source comparison, inbox, diagnostics) and keeps the scholar-graph view as one tab.",
+  "version": "0.2.3",
+  "description": "Knowledge Base plugin for DeepSeek Harness: sidebar and tabbed pages in the Web GUI, plus an independent loopback-only web app that browses and manages the local knowledge base over the same JSON routes.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Turroise/dsh-knowledge-base.git"
+  },
+  "homepage": "https://github.com/Turroise/dsh-knowledge-base#readme",
+  "bugs": {
+    "url": "https://github.com/Turroise/dsh-knowledge-base/issues"
+  },
   "type": "module",
   "main": "lib/index.js",
   "exports": {
     ".": "./lib/index.js",
     "./client": "./lib/client.js",
+    "./server": "./lib/server.mjs",
     "./package.json": "./package.json"
   },
+  "bin": {
+    "kb-portable-backend": "./lib/server.mjs"
+  },
+  "scripts": {
+    "start": "node lib/server.mjs"
+  },
   "engines": {
-    "node": ">=22"
+    "dsh": ">=0.3.0-rc.2 <0.4.0-0",
+    "node": ">=24.22.3"
   },
   "dsh": {
-    "engines": {
-      "dsh": ">=0.2.1-rc.2"
-    },
     "bundle": {
       "patch": "./cordis.patch.yml"
     },
@@ -30,14 +44,5 @@
   "peerDependencies": {
     "@deepseek-ai/dsh": "*",
     "react": "*"
-  },
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/Turroise/dsh-knowledge-base.git"
-  },
-  "homepage": "https://github.com/Turroise/dsh-knowledge-base#readme",
-  "bugs": {
-    "url": "https://github.com/Turroise/dsh-knowledge-base/issues"
   }
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * better-sidebar 桩检查。
+ * 阶段 R：better-sidebar 桩检查。
  *
  * 用**假 ctx** 驱动发货文件 lib/client.js 的**真实注册代码**（桩模块加载器 + 桩 react，
  * 与 test/render_selfcheck.mjs 同一手法），断言三件事：
@@ -99,7 +99,7 @@ function check(name, fn) {
 
 /* ---------------- 假 ctx：模拟 cordis 的 inject(deps, callback) 三种形态 ---------------- */
 
-const KB_ROOT = core.KB_ROOT_FALLBACK;
+const KB_ROOT = "/tmp/kb-fixture";
 const PDF_ENTRY = { kind: "pdf", path: "10_literature/pdf/demo2024_fixture.pdf", citekey: "demo2024_fixture" };
 
 /**
@@ -159,11 +159,10 @@ check("R1 注册：id/title/order/single/component 精确，且不写 bottomOnly
 	equal(run.deps, ["sidebarRight", "sidebarRightTabs", "betterSidebar"], "ctx.inject 的依赖顺序");
 	equal(run.tabs.length, 1, "只注册一个 better-sidebar tab 类型");
 	const def = run.tabs[0];
-	equal(def.id, "ui-scholar-graph:details", "tab id（规范 §1 指定字面值）");
-	// 改写原因：右栏 tab 从「当前选中节点的详情」升级为**整张追踪节点图**，
-	// 规范 §C3-1 明确要求标题改中文「追踪节点图」（= 面板名 PANEL_LABEL），不再是英文 "Scholar Graph"。
-	equal(def.title, "追踪节点图", "tab title（C3-1：中文「追踪节点图」）");
-	equal(SOURCE_TEXT.includes("const DETAIL_TAB_TITLE = PANEL_LABEL;"), true, "标题直接复用面板名常量（不另起一套文案，改面板名即同步）");
+	equal(def.id, "ui-scholar-graph:details", "tab id 字面值");
+	// The right-side tab title is the knowledge-base label.
+	equal(def.title, "知识库", "tab title（中文「知识库」）");
+	equal(SOURCE_TEXT.includes('const DETAIL_TAB_TITLE = "知识库";'), true, "标题字面值与页签名一致");
 	equal(typeof def.icon, "function", "TabDescriptor.icon 是 (size)=>ReactNode 的函数形式（better-sidebar 0.28.2 service.ts:168）");
 	equal(def.icon(16).component, core.VIEWS.ScholarGraphIcon, "tab 图标 = 左侧栏入口那一个 ScholarGraphIcon（同一份 SVG 源，不另画）");
 	equal(def.order, 120, "order");
@@ -172,7 +171,7 @@ check("R1 注册：id/title/order/single/component 精确，且不写 bottomOnly
 	equal(typeof def.description, "string", "description 必须是字符串");
 	equal("bottomOnly" in def, false, "不得写 bottomOnly：写了就进不了宿主原生右栏类型");
 	equal("createTab" in def, false, "不得写 createTab：写了才有「返回 null 拒绝打开」的语义");
-	equal(exported.inject, ["slots"], "betterSidebar 不得进 exports.inject（否则缺席即 boot 失败）");
+	equal(exported.inject, ["slots", "uiWorkspace"], "betterSidebar 不得进 exports.inject；uiWorkspace 已在 inject 里");
 });
 
 check("R1b 右栏 tab 承载整张图：可见时挂 ScholarGraphPage(compact)、不可见时不取数", () => {
@@ -227,7 +226,7 @@ check("type 出处：PDF_TAB_TYPE 与源码常量一致，来源行号留档", (
 
 check("可打开态：按钮 data-open=1，点击后 openTab 收到 {type:'editor', path, title} 精确对象", () => {
 	const run = driveApply({ service: "ok" });
-	const model = core.pdfOpenModel({ kbEntries: [PDF_ENTRY], kbRoot: null, status: null, hasService: core.betterSidebarMounted() });
+	const model = core.pdfOpenModel({ kbEntries: [PDF_ENTRY], kbRoot: KB_ROOT, status: null, hasService: core.betterSidebarMounted() });
 	equal(model.ok, true, "model.ok");
 	equal(model.absPath, KB_ROOT + "/" + PDF_ENTRY.path, "absPath 来自 kbPathModel");
 	const tree = core.VIEWS.PdfSidebarButton({ model });
@@ -236,12 +235,12 @@ check("可打开态：按钮 data-open=1，点击后 openTab 收到 {type:'edito
 	equal(button.props["data-open"], "1", "data-open");
 	button.props.onClick();
 	equal(run.opened.length, 1, "openTab 必须被调用一次");
-	equal(run.opened[0], { type: "editor", path: model.absPath, title: PDF_ENTRY.citekey }, "seed 精确对象");
+	equal(run.opened[0], { type: "editor", path: model.absPath, title: "打开本地 PDF（右栏）" }, "seed 精确对象（本地 PDF 右栏回退标题）");
 });
 
 check("禁用态①：服务缺席 ⇒ disabled + 可见文案 + 保留可复制路径", () => {
 	driveApply({ service: "absent" });
-	const model = core.pdfOpenModel({ kbEntries: [PDF_ENTRY], kbRoot: null, status: null, hasService: core.betterSidebarMounted() });
+	const model = core.pdfOpenModel({ kbEntries: [PDF_ENTRY], kbRoot: KB_ROOT, status: null, hasService: core.betterSidebarMounted() });
 	equal(model.code, "no-service", "code");
 	const tree = core.VIEWS.PdfSidebarButton({ model });
 	const button = tree.children[0];
@@ -253,7 +252,7 @@ check("禁用态①：服务缺席 ⇒ disabled + 可见文案 + 保留可复制
 });
 
 check("禁用态②：没有 PDF 条目 ⇒ disabled + 文案说明先入库", () => {
-	const model = core.pdfOpenModel({ kbEntries: [], kbRoot: null, status: null, hasService: true });
+	const model = core.pdfOpenModel({ kbEntries: [], kbRoot: KB_ROOT, status: null, hasService: true });
 	equal(model.code, "no-pdf-entry", "code");
 	const button = core.VIEWS.PdfSidebarButton({ model }).children[0];
 	equal(button.props.disabled, true, "必须 disabled");
@@ -261,7 +260,7 @@ check("禁用态②：没有 PDF 条目 ⇒ disabled + 文案说明先入库", (
 });
 
 check("禁用态③：越界路径（不在知识库根下）⇒ disabled，且绝不把该路径交给宿主", () => {
-	const model = core.pdfOpenModel({ kbEntries: [{ kind: "pdf", path: "/tmp/guessed.pdf" }], kbRoot: null, status: null, hasService: true });
+	const model = core.pdfOpenModel({ kbEntries: [{ kind: "pdf", path: "/tmp/guessed.pdf" }], kbRoot: KB_ROOT, status: null, hasService: true });
 	equal(model.code, "outside-kb", "code");
 	const button = core.VIEWS.PdfSidebarButton({ model }).children[0];
 	equal(button.props.disabled, true, "必须 disabled");
@@ -270,7 +269,7 @@ check("禁用态③：越界路径（不在知识库根下）⇒ disabled，且�
 });
 
 check("禁用态④：记录里有 PDF 但磁盘缺失 ⇒ disabled + 文案说明缺失", () => {
-	const model = core.pdfOpenModel({ kbEntries: [PDF_ENTRY], kbRoot: null, status: { kb_root: KB_ROOT, artifacts: { pdf: { present: false, path: PDF_ENTRY.path } } }, hasService: true });
+	const model = core.pdfOpenModel({ kbEntries: [PDF_ENTRY], kbRoot: KB_ROOT, status: { kb_root: KB_ROOT, artifacts: { pdf: { present: false, path: PDF_ENTRY.path } } }, hasService: true });
 	equal(model.code, "missing-file", "code");
 	const button = core.VIEWS.PdfSidebarButton({ model }).children[0];
 	equal(button.props.disabled, true, "必须 disabled");
@@ -312,7 +311,7 @@ await check("负控 B：把 PDF_TAB_TYPE 改成猜的 'file' ⇒ type 与精确 
 	const mutant = await mutantOf("b", 'const PDF_TAB_TYPE = "editor";', 'const PDF_TAB_TYPE = "file";');
 	const coreMutant = mutant.__internals;
 	driveApplyFor(mutant, { service: "ok" });
-	const model = coreMutant.pdfOpenModel({ kbEntries: [PDF_ENTRY], kbRoot: null, status: null, hasService: true });
+	const model = coreMutant.pdfOpenModel({ kbEntries: [PDF_ENTRY], kbRoot: KB_ROOT, status: null, hasService: true });
 	equal(model.type, "file", "变异副本的 type 变成猜的值");
 	assert(model.type !== "editor", "与发货文件的 'editor' 不同 ⇒ type 断言红");
 	equal(coreMutant.pdfOpenInSidebar(model).seed.type, "file", "openTab 会用猜的 type ⇒ 精确 seed 断言红");
@@ -322,7 +321,7 @@ await check("负控 C：openTab 的 path 改成猜的拼接 ⇒ 「path = kbPath
 	const mutant = await mutantOf("c", "const seed = { type: typeof m.type === \"string\" && m.type !== \"\" ? m.type : PDF_TAB_TYPE, path: m.absPath, title: m.title };", "const seed = { type: typeof m.type === \"string\" && m.type !== \"\" ? m.type : PDF_TAB_TYPE, path: \"/tmp/\" + m.title, title: m.title };");
 	const coreMutant = mutant.__internals;
 	driveApplyFor(mutant, { service: "ok" });
-	const model = coreMutant.pdfOpenModel({ kbEntries: [PDF_ENTRY], kbRoot: null, status: null, hasService: true });
+	const model = coreMutant.pdfOpenModel({ kbEntries: [PDF_ENTRY], kbRoot: KB_ROOT, status: null, hasService: true });
 	const result = coreMutant.openPdfInSidebar(model);
 	equal(result.ok, true, "变异副本仍会「打开成功」——这正是猜路径的危险之处");
 	assert(result.seed.path !== model.absPath, "seed.path 偏离 absPath ⇒ 精确断言红");

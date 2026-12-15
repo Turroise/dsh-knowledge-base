@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<records>
+<record>
+  <ref-type name="Journal Article"/>
+  <contributors><authors><author>Lovelace, Ada</author><author>Hopper, Grace</author></authors></contributors>
+  <titles><title>XML golden paper &amp; friends</title><secondary-title>XML Golden Journal</secondary-title></titles>
+  <dates><year>2022</year></dates>
+  <electronic-resource-num>10.1000/golden.xml</electronic-resource-num>
+  <keywords><keyword>kb</keyword><keyword>golden</keyword></keywords>
+  <abstract>XML golden abstract.</abstract>
+  <volume>7</volume>
+  <number>2</number>
+  <pages>5-9</pages>
+</record>
+</records>

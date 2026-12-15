@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<records>
+<record>
+  <ref-type name="Journal Article"/>
+  <contributors><authors>
+    <author>Lovelace, Ada</author>
+    <author>Hopper, Grace</author>
+  </authors></contributors>
+  <titles>
+    <title>Export golden paper</title>
+    <secondary-title>Journal of Exports</secondary-title>
+  </titles>
+  <dates><year>2023</year></dates>
+  <electronic-resource-num>10.1000/export.1</electronic-resource-num>
+  <volume>3</volume>
+  <number>1</number>
+  <pages>11-19</pages>
+  <abstract>Exported abstract.</abstract>
+  <keywords>
+    <keyword>export</keyword>
+    <keyword>ris</keyword>
+  </keywords>
+</record>
+</records>

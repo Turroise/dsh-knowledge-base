@@ -1,0 +1,19 @@
+{
+  "type": "JOUR",
+  "title": "Export golden paper",
+  "authors": [
+    "Lovelace, Ada",
+    "Hopper, Grace"
+  ],
+  "year": 2023,
+  "journal": "Journal of Exports",
+  "doi": "10.1000/export.1",
+  "keywords": [
+    "export",
+    "ris"
+  ],
+  "abstract": "Exported abstract.",
+  "volume": "3",
+  "issue": "1",
+  "pages": "11-19"
+}

@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to publish (for example v0.1.0). Required for manual backfill."
+        description: "Release tag to publish (for example v0.2.3). Required for manual backfill."
         required: true
         type: string
 

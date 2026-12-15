@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- *  · #K1 宿主路由（GET /kb-link + POST /ingest-paper）离线测试。
+ * · #K1 宿主路由（GET /kb-link + POST /ingest-paper）离线测试。
  * 真 import lib/index.js 的导出，不启动 dsh web。子进程分两层证据：
  *   (a) deps 注入的假 spawn —— 断言 argv 契约、错误映射、并发锁；
  *   (b) 真 spawn + /tmp fixture 里的假 sg_ingest.py / sg_kb_link.py —— 证明接线真好使。
@@ -15,10 +15,9 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-/* fixture 假脚本与测试同目录，全部离线运行。 */
+/* The fixture fake scripts live next to this test file. */
 const HERE = dirname(fileURLToPath(import.meta.url));
-const PLUGIN_DIR = dirname(HERE);
-const REAL_MODULE = join(PLUGIN_DIR, "lib", "index.js");
+const REAL_MODULE = join(HERE, "..", "lib", "index.js");
 
 function sha(buf) {
   return createHash("sha256").update(buf).digest("hex");
@@ -739,7 +738,10 @@ await check("#SN2 真子进程：假 sg_kb_sync.py rc=5 → 仍 200，sync.ok=fa
 const NEG_DIR = join(tmpdir(), "sg_k2_neg");
 rmSync(NEG_DIR, { recursive: true, force: true });
 mkdirSync(NEG_DIR, { recursive: true });
-for (const dep of ["kb-api.mjs", "kb-env.mjs"]) copyFileSync(join(PLUGIN_DIR, "lib", dep), join(NEG_DIR, dep));
+// index.js imports sibling modules; link them so the mutated copy can load.
+for (const file of ["kb-api.mjs", "kb-match.mjs", "standalone-server.mjs", "kb-env.mjs"]) {
+  symlinkSync(join(HERE, "..", "lib", file), join(NEG_DIR, file));
+}
 const SOURCE = readFileSync(REAL_MODULE, "utf8");
 
 /* 锚点必须唯一：这一条是自检 —— 改错函数会让负控假绿（本批真踩过一次）。 */

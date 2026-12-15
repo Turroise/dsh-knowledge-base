@@ -1,0 +1,39 @@
+{
+  "count": 2,
+  "entries": [
+    {
+      "type": "JOUR",
+      "title": "A golden RIS paper about chromatin",
+      "authors": [
+        "Lovelace, Ada",
+        "Hopper, Grace"
+      ],
+      "year": 2021,
+      "journal": "Journal of Golden Tests",
+      "doi": "10.1000/golden.1",
+      "keywords": [
+        "chromatin",
+        "golden"
+      ],
+      "abstract": "A short abstract for the golden RIS fixture.",
+      "volume": "12",
+      "issue": "3",
+      "pages": "101-110"
+    },
+    {
+      "type": "CONF",
+      "title": "Second golden record",
+      "authors": [
+        "Turing, Alan"
+      ],
+      "year": 1950,
+      "journal": null,
+      "doi": null,
+      "keywords": [],
+      "abstract": null,
+      "volume": null,
+      "issue": null,
+      "pages": null
+    }
+  ]
+}
