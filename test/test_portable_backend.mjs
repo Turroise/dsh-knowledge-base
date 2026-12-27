@@ -31,7 +31,7 @@ const KB_B = makeKb("kb-b", "marker-b");
 const STATE_A = join(FIX, "state-a");
 const STATE_B = join(FIX, "state-b");
 const STATE_E = join(FIX, "state-e");
-const PY_FAKE = "/opt/kb-fixture/python";
+const PY_FAKE = "/opt/kb-r18-fake/python";
 const ENV_KEYS = ["SG_KB_ROOT", "KB_STATE_DIR", "KB_SOURCES_DIR", "SG_PYTHON", "KB_PYTHON", "SG_AGENTERO_VAULT", "KB_SCANSCI_BIN", "SG_LOCAL_ROOTS"];
 const envBefore = Object.fromEntries(ENV_KEYS.map((key) => [key, process.env[key]]));
 
@@ -157,14 +157,14 @@ await check("/kb-standalone 状态由可移植实例回答（不再误报未运�
 });
 
 await check("多实例隔离：同进程两个不同 kbRoot/stateDir/python 各自生效，env 已还原", async () => {
-  await withBackend({ kbRoot: KB_B, stateDir: STATE_B, pythonBin: "/opt/kb-fixture/python-b", port: 0, host: "127.0.0.1" }, async (backend, st) => {
+  await withBackend({ kbRoot: KB_B, stateDir: STATE_B, pythonBin: "/opt/kb-r18-fake/python-b", port: 0, host: "127.0.0.1" }, async (backend, st) => {
     const a = mainBackend.status();
     const cfgA = await request(a.port, "GET", "/api/scholar-graph/kb-config");
     const cfgB = await request(st.port, "GET", "/api/scholar-graph/kb-config");
     assert.equal(cfgA.json.data.kbRoot, KB_A);
     assert.equal(cfgB.json.data.kbRoot, KB_B);
     assert.equal(cfgA.json.data.python, PY_FAKE);
-    assert.equal(cfgB.json.data.python, "/opt/kb-fixture/python-b");
+    assert.equal(cfgB.json.data.python, "/opt/kb-r18-fake/python-b");
     assert.equal(cfgA.json.data.settingsPath, join(STATE_A, "config.json"));
     assert.equal(cfgB.json.data.settingsPath, join(STATE_B, "config.json"));
   });

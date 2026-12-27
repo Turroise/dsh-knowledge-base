@@ -283,7 +283,7 @@ async function mutantOf(tag, from, to) {
 	assert(SOURCE_TEXT.includes(from), "变异锚点必须存在：" + from.slice(0, 60));
 	const next = SOURCE_TEXT.split(from).join(to);
 	assert(next !== SOURCE_TEXT, "变异必须真的改了字节");
-	const dir = await mkdtemp(join(tmpdir(), "kb-fixture-ctl-" + tag + "-"));
+	const dir = await mkdtemp(join(tmpdir(), "sg-r-ctl-" + tag + "-"));
 	const file = join(dir, "client.js");
 	await writeFile(file, next, "utf8");
 	const box = [];

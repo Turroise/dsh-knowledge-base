@@ -34,7 +34,7 @@ node test/test_portable_backend.mjs
 node test/test_kb_sources_dedupe.mjs
 ```
 
-这些测试为离线测试：使用仓库内 `test/fixtures/`、`test/golden/` 或 `/tmp` 临时目录与端口 0，不联网、不读取真实知识库、不写 `$DSH_HOME`；地址镜像测试使用仓库内 golden 夹具，不依赖本机 DSH 安装。 `test/test_graph_toolbar_measure.mjs` 使用真实 Chromium 量测布局，请用 `CHROME_PATH` 指向 Chrome/Chromium 可执行文件（未找到时该测试打印 SKIP 并以 0 退出）。
+这些测试为离线测试：使用仓库内 `test/fixtures/`、`test/golden/` 或 `/tmp` 临时目录与端口 0，不联网、不读取真实知识库、不写 `$DSH_HOME`。`test/test_client_address_mirror.mjs` 需要本机安装 DSH 以对拍官方 `@deepseek-ai/dsh-util-workspace-path`。
 
 ## 安全与脱敏
 

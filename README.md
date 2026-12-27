@@ -2,15 +2,15 @@
 
 # dsh-knowledge-base-plugin（知识库插件）
 
-为 DeepSeek Harness（DSH 0.3.0-rc.2+）提供本地科研知识库的浏览、复核、文献管理与追踪节点图界面。它以 DSH 插件 bundle 形式交付：宿主路由（`/api/scholar-graph`）、浏览器客户端、独立的 loopback 本地版，以及可选的可移植 JSON 后端。
+为 DeepSeek Harness（DSH 0.4.0-rc.1+）提供本地科研知识库的浏览、复核、文献管理与追踪节点图界面。它以 DSH 插件 bundle 形式交付：宿主路由（`/api/scholar-graph`）、浏览器客户端、独立的 loopback 本地版，以及可选的可移植 JSON 后端。
 
-> **当前发布版本：v0.2.3**（2026-12-15）。各版本说明见 [GitHub Releases](https://github.com/Turroise/dsh-knowledge-base/releases)；仓库内 [CHANGELOG.md](CHANGELOG.md) 为公开归档。
+> **当前发布版本：v0.2.4**（2026-12-27）。各版本说明见 [GitHub Releases](https://github.com/Turroise/dsh-knowledge-base/releases)；仓库内 [CHANGELOG.md](CHANGELOG.md) 为公开归档。
 
 ## 速览
 
 | 项目 | 值 |
 | --- | --- |
-| DSH 基线 | **0.3.0-rc.2+**（`engines.dsh: >=0.3.0-rc.2 <0.4.0-0`，接受 0.3.0-rc.2 及 0.3.x）；不替换、不补丁任何官方包 |
+| DSH 基线 | **0.4.0-rc.1+**（`engines.dsh: ^0.4.0-rc.1`，接受 0.4.0-rc.1 / 0.4.0 / 0.4.x）；不替换、不补丁任何官方包 |
 | 侵入级别 | 以普通 DSH 插件 bundle 安装到单个 profile：新增宿主路由（`auth: "required"`）、客户端 UI、独立 loopback 本地版与可移植后端；不修改全局 DSH 安装 |
 | 隔离试用 | `DSH_HOME=/tmp/dsh-kb-trial dsh web --dump-config >/dev/null && DSH_HOME=/tmp/dsh-kb-trial dsh plugin --profile web add dsh-knowledge-base-plugin`（不触碰真实 `~/.dsh`） |
 | 可逆性 | 卸载：`dsh plugin --profile web remove dsh-knowledge-base-plugin`；或先在「插件」页禁用。不会删除知识库目录与 `$DSH_HOME/storages/knowledge-base/`；刷新浏览器页面即可见入口消失 |
@@ -56,7 +56,7 @@
 
 ## 快速开始
 
-前置：**DSH 0.3.0-rc.2+**（`>=0.3.0-rc.2 <0.4.0-0`）、**Node.js ≥ 24.22.3**；可选 **Python 3**（`python3` 或 `KB_PYTHON`/`SG_PYTHON`，用于知识库校验/裁决/重建索引、可移植后端与体检）；可选 Agentero（阅读论文/PDF）与 scansci-pdf（OA 获取）。
+前置：**DSH 0.4.0-rc.1+**（`^0.4.0-rc.1`）、**Node.js ≥ 24.22.3**；可选 **Python 3**（`python3` 或 `KB_PYTHON`/`SG_PYTHON`，用于知识库校验/裁决/重建索引、可移植后端与体检）；可选 Agentero（阅读论文/PDF）与 scansci-pdf（OA 获取）。
 
 ### 1. 先在隔离环境试用
 
@@ -170,11 +170,11 @@ dsh plugin --profile web remove dsh-knowledge-base-plugin
 
 | 项目 | 支持 / 验证状态 |
 | --- | --- |
-| DSH | **0.3.0-rc.2+**（`>=0.3.0-rc.2 <0.4.0-0`，接受 0.3.0-rc.2 及 0.3.x）；未替换/补丁官方包；0.4.x 及更早版本不满足 `engines.dsh` |
+| DSH | **0.4.0-rc.1+**（`^0.4.0-rc.1`，接受 0.4.0-rc.1 / 0.4.0 / 0.4.x）；未替换/补丁官方包；0.3.x 与 0.5.x 不满足 `engines.dsh` |
 | 运行时 | Node.js ≥ 24.22.3；Python 3 可选（知识库脚本/可移植后端） |
 | 可选集成 | Agentero（`SG_AGENTERO_VAULT`）、scansci-pdf（`KB_SCANSCI_BIN`）、better-sidebar / 官方右栏服务（缺失时静默降级） |
 | 安装模式 | `dsh plugin --profile <name> add dsh-knowledge-base-plugin`；隔离试用使用临时 `DSH_HOME` |
-| 不支持 / 未验证 | DSH ≥0.4.0 与 <0.3.0-rc.2；独立版本地版的公网/反向代理暴露；真实 Mendeley 写回仅在你显式开启 `writeEnabled` 并确认后执行 |
+| 不支持 / 未验证 | DSH 0.3.x / 0.5.x；独立版本地版的公网/反向代理暴露；真实 Mendeley 写回仅在你显式开启 `writeEnabled` 并确认后执行 |
 
 ### 构建与发布（可选）
 
@@ -213,7 +213,7 @@ node test/test_kb_sync.mjs
 
 ### 未真机项（仅离线 / shadow / core 覆盖，不是产品失败）
 
-- DSH 0.3.x 公开 npm 包安装与首启：离线/契约测试覆盖；从 npm registry 安装并在真机 DSH 上验收在本版本发布前尚未执行（NOT_RUN）。
+- DSH 0.4.0-rc.1 公开 npm 包安装与首启：离线/契约测试覆盖；从 npm registry 安装并在真机 DSH 上验收在本版本发布前尚未执行（NOT_RUN）。
 - 浏览器可视化与拖拽：`render_selfcheck`、`kb_shell_selfcheck`、`test_standalone_ui` 等静态/桩断言覆盖；本仓库 CI 不做像素级真实浏览器验收（NOT_RUN）。
 - 真实 Zotero / Mendeley / EndNote 凭据联调：离线桩与 fixture 覆盖；需要你提供凭据验证（NOT_RUN）。
 - 真实 Agentero / scansci-pdf 集成：对应服务未安装时自动降级；端到端联调不在离线测试内（NOT_RUN）。

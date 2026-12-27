@@ -101,6 +101,52 @@ check("dry_run:true + draft:true, and NO sessionId (nothing was created)",
   createdBody.dry_run === true && createdBody.draft === true && !("sessionId" in createdBody));
 check("no gateway RPC at all (no agentPresets, no session.create/prompt)", rpcCalls.length === 0, JSON.stringify(rpcCalls));
 
+console.log("\n== DSH 0.4 workspace shapes () ==");
+const ctx04env = {
+  workspaceRegistry: {
+    environments: { mainDirectory: (id) => (id === "env-kb" ? KB : "/tmp/elsewhere") },
+    list: () => [
+      { id: "ws-other-04", defaultEnvironmentId: "env-other" },
+      { id: "ws-kb-04", defaultEnvironmentId: "env-kb" }
+    ]
+  }
+};
+const created04 = await s.handleKbIngestSession({ paperId: "10.9999-fixture.3" }, ctx04env);
+check("0.4 Workspace without .path resolves via environments.mainDirectory(defaultEnvironmentId)",
+  created04.status === 200 && created04.body && created04.body.workspaceId === "ws-kb-04",
+  JSON.stringify(created04).slice(0, 300));
+const ctx04resolve = {
+  workspaceRegistry: {
+    resolveByPath: async (p) => (p === KB ? { id: "ws-kb-resolved", defaultEnvironmentId: "env-kb" } : undefined),
+    list: () => []
+  }
+};
+const created04r = await s.handleKbIngestSession({ paperId: "10.9999-fixture.3" }, ctx04resolve);
+check("0.4 resolveByPath(KB_ROOT) resolves the workspace",
+  created04r.status === 200 && created04r.body && created04r.body.workspaceId === "ws-kb-resolved",
+  JSON.stringify(created04r).slice(0, 300));
+const ctx04wrong = {
+  workspaceRegistry: {
+    environments: { mainDirectory: () => "/tmp/elsewhere" },
+    list: () => [{ id: "ws-wrong", defaultEnvironmentId: "env-other" }]
+  }
+};
+const created04w = await s.handleKbIngestSession({ paperId: "10.9999-fixture.3" }, ctx04wrong);
+check("0.4 non-KB mainDirectory => 404 workspace_not_found",
+  created04w.status === 404 && created04w.body.error.code === "workspace_not_found",
+  JSON.stringify(created04w).slice(0, 300));
+const ctxFallback = {
+  workspaceRegistry: {
+    resolveByPath: async () => { throw new Error("realpath failed"); },
+    environments: { mainDirectory: (id) => (id === "env-kb" ? KB + "/" : "/elsewhere") },
+    list: () => [{ id: "ws-kb-fallback", defaultEnvironmentId: "env-kb" }]
+  }
+};
+const createdFb = await s.handleKbIngestSession({ paperId: "10.9999-fixture.3" }, ctxFallback);
+check("resolveByPath failure falls back to list + mainDirectory (trailing slash normalized)",
+  createdFb.status === 200 && createdFb.body && createdFb.body.workspaceId === "ws-kb-fallback",
+  JSON.stringify(createdFb).slice(0, 300));
+
 console.log("\n== host context guards ==");
 const noHost = await s.handleKbIngestSession({ paperId: "10.9999-fixture.3" });
 check("no Host context => 503 workspace_unavailable, not a fake success",

@@ -1,6 +1,6 @@
 {
   "name": "dsh-knowledge-base-plugin",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Knowledge Base plugin for DeepSeek Harness: sidebar and tabbed pages in the Web GUI, plus an independent loopback-only web app that browses and manages the local knowledge base over the same JSON routes.",
   "license": "MIT",
   "repository": {
@@ -26,7 +26,7 @@
     "start": "node lib/server.mjs"
   },
   "engines": {
-    "dsh": ">=0.3.0-rc.2 <0.4.0-0",
+    "dsh": "^0.4.0-rc.1",
     "node": ">=24.22.3"
   },
   "dsh": {

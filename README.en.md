@@ -2,15 +2,15 @@
 
 # dsh-knowledge-base-plugin (Knowledge Base plugin)
 
-Local research knowledge-base browsing, review, literature management and a tracked-node graph UI for DeepSeek Harness (DSH 0.3.0-rc.2+). It ships as a DSH plugin bundle: host routes (`/api/scholar-graph`), a browser client, an independent loopback-only web app, and an optional portable JSON backend.
+Local research knowledge-base browsing, review, literature management and a tracked-node graph UI for DeepSeek Harness (DSH 0.4.0-rc.1+). It ships as a DSH plugin bundle: host routes (`/api/scholar-graph`), a browser client, an independent loopback-only web app, and an optional portable JSON backend.
 
-> **Current release: v0.2.3** (2026-12-15). Release notes live in [GitHub Releases](https://github.com/Turroise/dsh-knowledge-base/releases); [CHANGELOG.md](CHANGELOG.md) in this repository is the public archive.
+> **Current release: v0.2.4** (2026-12-27). Release notes live in [GitHub Releases](https://github.com/Turroise/dsh-knowledge-base/releases); [CHANGELOG.md](CHANGELOG.md) in this repository is the public archive.
 
 ## At a Glance
 
 | Item | Value |
 | --- | --- |
-| DSH baseline | **0.3.0-rc.2+** (`engines.dsh: >=0.3.0-rc.2 <0.4.0-0`, accepts 0.3.0-rc.2 and 0.3.x); no official package is replaced or patched |
+| DSH baseline | **0.4.0-rc.1+** (`engines.dsh: ^0.4.0-rc.1`, accepts 0.4.0-rc.1 / 0.4.0 / 0.4.x); no official package is replaced or patched |
 | Intrusion level | Installed as a regular DSH plugin bundle into one profile: adds host routes (`auth: "required"`), client UI, an independent loopback app and a portable backend; does not modify the global DSH install |
 | Isolated trial | `DSH_HOME=/tmp/dsh-kb-trial dsh web --dump-config >/dev/null && DSH_HOME=/tmp/dsh-kb-trial dsh plugin --profile web add dsh-knowledge-base-plugin` (does not touch the real `~/.dsh`) |
 | Reversibility | Uninstall: `dsh plugin --profile web remove dsh-knowledge-base-plugin`; or disable it on the Plugins page. Your knowledge base and `$DSH_HOME/storages/knowledge-base/` are kept; refresh the browser page to see the entry disappear |
@@ -56,7 +56,7 @@ Local research knowledge-base browsing, review, literature management and a trac
 
 ## Quick Start
 
-Requirements: **DSH 0.3.0-rc.2+** (`>=0.3.0-rc.2 <0.4.0-0`), **Node.js ≥ 24.22.3**; optional **Python 3** (`python3` or `KB_PYTHON`/`SG_PYTHON`, for knowledge-base validate/verdict/rebuild, the portable backend and doctor); optional Agentero (paper/PDF reading) and scansci-pdf (OA acquisition).
+Requirements: **DSH 0.4.0-rc.1+** (`^0.4.0-rc.1`), **Node.js ≥ 24.22.3**; optional **Python 3** (`python3` or `KB_PYTHON`/`SG_PYTHON`, for knowledge-base validate/verdict/rebuild, the portable backend and doctor); optional Agentero (paper/PDF reading) and scansci-pdf (OA acquisition).
 
 ### 1. Try it in isolation first
 
@@ -170,7 +170,7 @@ The plugin only reads files in this directory and invokes its scripts; absolute 
 
 | Item | Support / verification status |
 | --- | --- |
-| DSH | **0.3.0-rc.2+** (`>=0.3.0-rc.2 <0.4.0-0`, accepts 0.3.0-rc.2 and 0.3.x); no official package replaced/patched; 0.4.x and earlier do not satisfy `engines.dsh` |
+| DSH | **0.4.0-rc.1+** (`^0.4.0-rc.1`, accepts 0.4.0-rc.1 / 0.4.0 / 0.4.x); no official package replaced/patched; 0.3.x and 0.5.x do not satisfy `engines.dsh` |
 | Runtime | Node.js ≥ 24.22.3; optional Python 3 (knowledge-base scripts/portable backend) |
 | Optional integrations | Agentero (`SG_AGENTERO_VAULT`), scansci-pdf (`KB_SCANSCI_BIN`), better-sidebar / official right-sidebar services (degrade silently when missing) |
 | Install modes | `dsh plugin --profile <name> add dsh-knowledge-base-plugin`; isolated trial via a temporary `DSH_HOME` |
@@ -213,7 +213,7 @@ Tests use in-repo `test/fixtures/`, `test/golden/`, or temporary directories und
 
 ### Unverified items (offline / shadow / core coverage only; not product failures)
 
-- Public npm install and first start on DSH 0.3.x: covered by offline/contract tests; installing from the npm registry and accepting on a real DSH was not executed before this release (NOT_RUN).
+- Public npm install and first start on DSH 0.4.0-rc.1: covered by offline/contract tests; installing from the npm registry and accepting on a real DSH was not executed before this release (NOT_RUN).
 - Browser visuals and drag interactions: covered by static/stub assertions (`render_selfcheck`, `kb_shell_selfcheck`, `test_standalone_ui`); this repository's CI does not perform pixel-level real-browser acceptance (NOT_RUN).
 - Real Zotero / Mendeley / EndNote credential integration: covered by offline stubs and fixtures; requires your own credentials to verify (NOT_RUN).
 - Real Agentero / scansci-pdf integration: degrades automatically when the service is absent; end-to-end integration is not part of the offline tests (NOT_RUN).

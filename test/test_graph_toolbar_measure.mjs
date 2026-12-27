@@ -69,7 +69,7 @@ function pageHtml(mode, vp, width) {
   return "<!doctype html><html><head><meta charset='utf-8'><style>body{margin:0;font-family:sans-serif;}" + css + "</style></head><body><div id='host'>" + frameHtml(mode, vp, width) + "</div><pre id='measure-result'></pre><script>" + scriptLines.join("") + "</script></body></html>";
 }
 
-const dir = mkdtempSync(join(tmpdir(), "kb-graph-toolbar-measure-"));
+const dir = mkdtempSync(join(tmpdir(), "kb-r18-c4-measure-"));
 const scenarios = [];
 for (const mode of ["full", "shell", "scroll"]) for (const vp of [640, 800, 1000, 1400]) for (const width of [1600, 420]) scenarios.push({ mode, vp, width });
 let failed = 0;

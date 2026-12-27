@@ -4,6 +4,29 @@ All notable changes to `dsh-knowledge-base-plugin` are documented in this file. 
 
 > Historical note: 0.1.x releases started as an evolution of an earlier node-graph plugin and were later published under the current package name. Entries below describe the public feature set only; internal development round names and environment-specific measurements are intentionally omitted.
 
+## 0.2.4 — 2026-12-27
+
+### Added
+
+- Public repository documentation (bilingual README, CHANGELOG), `LICENSE` (MIT), `THIRD_PARTY_NOTICES.md`, `ACKNOWLEDGMENTS.md`, `CONTRIBUTING.md`, `.gitignore` and a GitHub Release → npm Trusted Publishing workflow.
+
+### Compatibility
+
+- **DSH 0.4.0-rc.1 support**: top-level `engines.dsh` is now `^0.4.0-rc.1` (accepts 0.4.0-rc.1, 0.4.0 and 0.4.x; excludes 0.5.x), while `engines.node` stays `>=24.22.3`.
+- Audited against DSH 0.4 removed APIs (`/client/directories`, `timer`, boolean `ctx.on` prepend, `newFilePreview`, `agentLoop`, `agentCarrier`): none are used. Client slots and `uiWorkspace.startSession` remain compatible.
+
+### Fixed
+
+- **`/kb-ingest-session` on DSH 0.4 workspace storage v3**: `Workspace.path` was removed upstream. The host now resolves the knowledge-base workspace with `workspaceRegistry.resolveByPath(KB_ROOT)` first, falls back to `list()` + `workspaceRegistry.environments.mainDirectory(workspace.defaultEnvironmentId)`, keeps compatibility with the older `item.path`, and still returns `404 workspace_not_found` when nothing matches. The route remains draft-only (returns workspace/preset/prompt; never auto-sends or writes the knowledge base).
+
+### Changed
+
+- Package metadata and distribution moved to the public unscoped npm name `dsh-knowledge-base-plugin` with MIT license metadata (the package is still installed as a DSH profile bundle).
+
+### Tests
+
+- Offline session-route tests cover the DSH 0.4 workspace shapes (no `.path` + `defaultEnvironmentId` + `environments.mainDirectory`), `resolveByPath`, fallback and non-KB directory 404.
+
 ## 0.2.3 — 2026-12-15
 
 ### Added
