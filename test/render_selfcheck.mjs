@@ -1005,6 +1005,29 @@ const drawCanvas = (extra = {}) => views.GraphCanvas(Object.assign({
 	onToggleTier: () => {},
 	folded: null
 }, extra));
+/* P1：节点事件统一委托在 .sgg-nodeLayer 上；测试按真实冒泡路径构造 target。 */
+function nodeEvent(id, extra = {}) {
+	return Object.assign({
+		target: { closest: (selector) => (selector === ".sgg-nodeGroup" ? { getAttribute: (name) => (name === "data-node-id" ? id : null) } : null) },
+		currentTarget: { setPointerCapture() {}, releasePointerCapture() {} },
+		pointerId: 7
+	}, extra);
+}
+
+check("性能 P0-2：preserveAlwaysEdges 无新增边时返回原数组引用（下游 useMemo 不被击穿）", () => {
+	const a = { id: "author:a", type: "author" };
+	const b = { id: "author:b", type: "author" };
+	const nodes = [a, b];
+	const edge = { id: "co-1", type: "COAUTHORED_WITH", from: "author:a", to: "author:b" };
+	const edges = [edge];
+	const tracked = new Set(["author:a", "author:b"]);
+	const kept = core.preserveAlwaysEdges({ nodes, edges, sourceNodes: nodes, sourceEdges: edges, trackedIds: tracked, requireEndpoints: true });
+	assert(kept.nodes === nodes && kept.edges === edges, "已含常显合作边 ⇒ nodes / edges 原引用");
+	equal(kept.addedEdges, 0, "addedEdges = 0");
+	const supplemented = core.preserveAlwaysEdges({ nodes, edges: [], sourceNodes: nodes, sourceEdges: edges, trackedIds: tracked, requireEndpoints: true });
+	assert(supplemented.edges !== edges && supplemented.edges.length === 1 && supplemented.edges[0] === edge, "负控：确实缺边时返回新数组并带上原边对象");
+	assert(core.preserveAlwaysEdges({ nodes, edges, sourceNodes: nodes, sourceEdges: edges, trackedIds: new Set(["author:a"]), requireEndpoints: true }).edges === edges, "无 tracked 合作边时也保持引用");
+});
 
 group("A1-2 连续尺寸：graph.view 的 node_size / level_thresholds 真的被读、r = min+(max-min)·s^γ");
 check("viewConfig 读 fixture.graph.view：node_size 2..18 γ=1.6，档位 0.66/0.33，hop 2", () => {
@@ -1325,8 +1348,9 @@ check("forceLayout：两次调用逐点一致、全部落在画布内、确实�
 check("GraphCanvas：拖拽写 pin、双击释放、滚轮缩放与 fit/reset 按钮都在", () => {
 	const tree = drawCanvas();
 	const groups = byClass(tree, "sgg-nodeGroup");
-	assert(groups.every((group) => typeof group.props.onPointerDown === "function"), "每个节点都要能拖");
-	assert(groups.every((group) => typeof group.props.onDoubleClick === "function"), "双击句柄");
+	const nodeLayer = byClass(tree, "sgg-nodeLayer")[0];
+	assert(nodeLayer !== undefined && typeof nodeLayer.props.onPointerDown === "function" && typeof nodeLayer.props.onDoubleClick === "function" && typeof nodeLayer.props.onClick === "function", "节点层统一事件委托：按下/双击/单击句柄");
+	assert(groups.every((group) => group.props.onPointerDown === undefined && group.props.onDoubleClick === undefined), "负控：节点组不再各挂事件闭包");
 	assert(groups.every((group) => group.props["data-pinned"] === "0"), "初始未固定");
 	equal(byClass(tree, "sgg-canvasBox")[0].props["data-pinned"], "0", "画布 pin 计数");
 	const zoomLabels = byClass(tree, "sgg-zoomBar")[0].children.map((child) => child.children[0]);
@@ -2141,12 +2165,14 @@ check("#5 画布：单击不进入 1 跳（负控），双击 = 进入 1 跳视�
 	try {
 		const tree = drawCanvas({ onEnterOneHop: (id) => oneHop.push(id), onOpenTierCard: (id) => opened.push(id) });
 		const group0 = byClass(tree, "sgg-nodeGroup")[0];
-		group0.props.onClick({ clientX: 1, clientY: 1 });
+		const id0 = group0.props["data-node-id"];
+		const nodeLayer = byClass(tree, "sgg-nodeLayer")[0];
+		nodeLayer.props.onClick(nodeEvent(id0, { clientX: 1, clientY: 1 }));
 		equal(oneHop.length, 0, "单击不进入 1 跳视图（负控）");
 		equal(timers.filter((timer) => timer.ms === core.DOUBLE_CLICK_MS).length, 1, "单击只排了一个双击窗口计时器（窗口内不做位移副作用）");
-		group0.props.onDoubleClick({ stopPropagation: () => {} });
+		nodeLayer.props.onDoubleClick(nodeEvent(id0, { stopPropagation: () => {} }));
 		equal(oneHop.length, 1, "双击进入 1 跳一次");
-		equal(oneHop[0], group0.props["data-node-id"], "回调带的是被双击的节点 id");
+		equal(oneHop[0], id0, "回调带的是被双击的节点 id");
 		equal(opened.length, 0, "双击不再开层级卡片（层级卡片改由长按 1 秒触发）");
 	} finally {
 		globalThis.setTimeout = realSetTimeout;
@@ -2161,7 +2187,8 @@ check("#1 画布：按住不动 1000ms 也开卡片（长按与双击等价）",
 	try {
 		const tree = drawCanvas({ onOpenTierCard: (id) => opened.push(id) });
 		const group0 = byClass(tree, "sgg-nodeGroup")[0];
-		group0.props.onPointerDown({ stopPropagation: () => {}, clientX: 10, clientY: 10, button: 0, pointerType: "mouse" });
+		const nodeLayer = byClass(tree, "sgg-nodeLayer")[0];
+		nodeLayer.props.onPointerDown(nodeEvent(group0.props["data-node-id"], { stopPropagation: () => {}, clientX: 10, clientY: 10, button: 0, pointerType: "mouse" }));
 		equal(timers.length, 1, "按下就排了一个计时器");
 		equal(timers[0].ms, core.LONG_PRESS_MS, "计时器 = 1000ms");
 		timers[0].fn();
@@ -2794,12 +2821,13 @@ check("#2 拖拽与点击解绑：位移 > 4px 的 click 不设中心（负控�
 		const tree = drawCanvas({ onCenter: (id) => centers.push(id), onSelect: (id) => selections.push(id) });
 		const group0 = byClass(tree, "sgg-nodeGroup")[0];
 		const draggedId = group0.props["data-node-id"];
-		group0.props.onPointerDown({ stopPropagation: () => {}, clientX: 10, clientY: 10, button: 0, pointerType: "mouse" });
-		group0.props.onClick({ clientX: 44, clientY: 12 });
+		const nodeLayer = byClass(tree, "sgg-nodeLayer")[0];
+		nodeLayer.props.onPointerDown(nodeEvent(draggedId, { stopPropagation: () => {}, clientX: 10, clientY: 10, button: 0, pointerType: "mouse" }));
+		nodeLayer.props.onClick(nodeEvent(draggedId, { clientX: 44, clientY: 12 }));
 		equal(centers.length, 0, "拖拽后的 click 不设中心");
 		equal(selections.length, 0, "也不换选中");
-		group0.props.onPointerDown({ stopPropagation: () => {}, clientX: 10, clientY: 10, button: 0, pointerType: "mouse" });
-		group0.props.onClick({ clientX: 11, clientY: 11 });
+		nodeLayer.props.onPointerDown(nodeEvent(draggedId, { stopPropagation: () => {}, clientX: 10, clientY: 10, button: 0, pointerType: "mouse" }));
+		nodeLayer.props.onClick(nodeEvent(draggedId, { clientX: 11, clientY: 11 }));
 		/* #5：单击定位延后到双击窗口到期才执行，窗口内不许有位移副作用（否则第二击落空） */
 		equal(centers.length, 0, "窗口内先不设中心（#5 负控：同步设中心就变红）");
 		const clickTimer = timers.find((timer) => timer.ms === core.DOUBLE_CLICK_MS);
